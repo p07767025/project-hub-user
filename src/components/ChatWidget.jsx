@@ -10,6 +10,7 @@ function ChatWidget({ projectTitle = "" }) {
   const [isOpen, setIsOpen] = useState(false);
   const [studentName, setStudentName] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [isRegistering, setIsRegistering] = useState(false);
 
   const [student, setStudent] = useState(null);
@@ -45,6 +46,7 @@ function ChatWidget({ projectTitle = "" }) {
     setConversationId("");
     setMessages([]);
     setPassword("");
+    setShowPassword(false);
     setMessage("");
     setSocket(null);
     setError("");
@@ -139,6 +141,7 @@ function ChatWidget({ projectTitle = "" }) {
       if (isRegistering) {
         setIsRegistering(false);
         setPassword("");
+        setShowPassword(false);
         setError("Account created! Please log in.");
         return;
       }
@@ -160,6 +163,7 @@ function ChatWidget({ projectTitle = "" }) {
       setStudent(data.student);
       setSessionToken(data.token);
       setPassword("");
+      setShowPassword(false);
 
       startExpiryTimer(expiresAt);
     } catch (err) {
@@ -407,16 +411,31 @@ function ChatWidget({ projectTitle = "" }) {
                 required
               />
 
-              <input
-                type="password"
-                placeholder="Password (minimum 8 characters)"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                minLength={8}
-                required
-              />
+              {/* PASSWORD INPUT WITH SHOW/HIDE EYE */}
+              <div className="password-input-wrapper">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password (minimum 8 characters)"
+                  value={password}
+                  onChange={(event) =>
+                    setPassword(event.target.value)
+                  }
+                  minLength={8}
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={
+                    showPassword ? "Hide password" : "Show password"
+                  }
+                  title={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "🙈" : "👁"}
+                </button>
+              </div>
 
               <button type="submit" disabled={loading}>
                 {loading
@@ -435,6 +454,7 @@ function ChatWidget({ projectTitle = "" }) {
                   onClick={() => {
                     setIsRegistering(!isRegistering);
                     setPassword("");
+                    setShowPassword(false);
                     setError("");
                   }}
                 >
