@@ -31,6 +31,7 @@ const projectGroups = [
       "School Fee Collection Management System"
     ]
   },
+
   {
     category: "PHP",
     tech: ["PHP", "MySQL", "HTML", "CSS"],
@@ -62,6 +63,7 @@ const projectGroups = [
       "College Placement Management Portal"
     ]
   },
+
   {
     category: "Web Development",
     tech: ["HTML", "CSS", "JavaScript"],
@@ -93,6 +95,7 @@ const projectGroups = [
       "Personal Task and Productivity Manager"
     ]
   },
+
   {
     category: "JavaScript",
     tech: ["JavaScript", "HTML", "CSS"],
@@ -124,6 +127,7 @@ const projectGroups = [
       "Interactive Data Visualization Dashboard"
     ]
   },
+
   {
     category: "MERN Stack",
     tech: ["MongoDB", "Express", "React", "Node.js"],
@@ -155,6 +159,7 @@ const projectGroups = [
       "Digital Travel Planning and Booking Platform"
     ]
   },
+
   {
     category: "SQL & Database",
     tech: ["SQL", "MySQL"],
@@ -186,44 +191,93 @@ const projectGroups = [
       "Disaster Relief Resource Allocation Database"
     ]
   },
-  {
-  category: "AI & Machine Learning",
-  tech: ["Python", "Machine Learning", "AI"],
-  titles: [
-    "AI-Based Student Performance Prediction System",
-    "Machine Learning-Based Disease Prediction System",
-    "AI-Powered Resume Screening System",
-    "Student Attendance Prediction Using Machine Learning",
-    "Fake News Detection Using Natural Language Processing",
-    "AI-Based Chatbot for College Enquiries",
-    "Email Spam Detection Using Machine Learning",
-    "House Price Prediction Using Python",
-    "Movie Recommendation System Using Machine Learning",
-    "Customer Churn Prediction System",
-    "AI-Based Face Recognition Attendance System",
-    "Handwritten Digit Recognition Using Python",
-    "Sentiment Analysis of Social Media Comments",
-    "Credit Card Fraud Detection System",
-    "AI-Based Crop Recommendation System",
-    "Weather Prediction Using Machine Learning",
-    "Online Review Classification System",
-    "AI-Powered Career Recommendation System",
-    "Traffic Sign Recognition Using Deep Learning",
-    "Plant Disease Detection Using Image Processing",
-    "Stock Price Prediction Using Machine Learning",
-    "Voice-Based Virtual Assistant Using Python",
-    "AI-Based Sign Language Recognition System",
-    "Student Result Prediction and Analysis System",
-    "Smart Document Classification Using NLP"
-  ]
-}
 
+  {
+    category: "AI & Machine Learning",
+    tech: ["Python", "Machine Learning", "AI"],
+    titles: [
+      "AI-Based Student Performance Prediction System",
+      "Machine Learning-Based Disease Prediction System",
+      "AI-Powered Resume Screening System",
+      "Student Attendance Prediction Using Machine Learning",
+      "Fake News Detection Using Natural Language Processing",
+      "AI-Based Chatbot for College Enquiries",
+      "Email Spam Detection Using Machine Learning",
+      "House Price Prediction Using Python",
+      "Movie Recommendation System Using Machine Learning",
+      "Customer Churn Prediction System",
+      "AI-Based Face Recognition Attendance System",
+      "Handwritten Digit Recognition Using Python",
+      "Sentiment Analysis of Social Media Comments",
+      "Credit Card Fraud Detection System",
+      "AI-Based Crop Recommendation System",
+      "Weather Prediction Using Machine Learning",
+      "Online Review Classification System",
+      "AI-Powered Career Recommendation System",
+      "Traffic Sign Recognition Using Deep Learning",
+      "Plant Disease Detection Using Image Processing",
+      "Stock Price Prediction Using Machine Learning",
+      "Voice-Based Virtual Assistant Using Python",
+      "AI-Based Sign Language Recognition System",
+      "Student Result Prediction and Analysis System",
+      "Smart Document Classification Using NLP"
+    ]
+  },
+
+  {
+    category: "Advanced AI & Python Projects",
+    tech: ["Python", "AI", "Machine Learning", "NLP"],
+    titles: [
+      "AI-Based Fake Job Offer Detection System",
+      "Smart AI Interview Practice and Feedback Platform",
+      "AI-Powered Academic Plagiarism Explanation Detector",
+      "Intelligent College Notes Summarization System",
+      "AI-Based Student Skill Gap Analyzer",
+      "Smart AI Email Reply Recommendation System",
+      "AI-Powered Personal Study Schedule Optimizer",
+      "Automatic Question Paper Generator Using AI",
+      "AI-Based Cyberbullying Detection Platform",
+      "Smart AI Document Question Answering System",
+      "Early Student Dropout Risk Prediction System",
+      "Smart Electricity Consumption Forecasting System",
+      "Machine Learning-Based Road Accident Risk Prediction",
+      "Online Shopping Customer Behaviour Prediction",
+      "AI-Based Water Quality Classification System",
+      "Smart Public Transport Demand Prediction",
+      "Employee Burnout Risk Analysis System",
+      "Food Waste Generation Prediction System",
+      "Smart Rainfall-Based Crop Yield Prediction",
+      "Machine Learning-Based Network Intrusion Detection",
+      "Intelligent PDF Search and Question Answering Tool",
+      "Automated College Timetable Conflict Detector",
+      "Smart Screenshot-to-Text and Data Extractor",
+      "AI-Based Voice-to-Meeting Minutes Generator",
+      "Automated Duplicate File and Document Detector",
+      "Smart Personal Finance Spending Analyzer",
+      "Python-Based Website Accessibility Checker",
+      "Intelligent Resume-to-Job Matching Application",
+      "Automated Student Assignment Organizer",
+      "Smart Local Language Text Translator",
+      "AI-Based Deepfake Image Detection System",
+      "Smart Sign Language to Text Converter",
+      "AI-Powered Visual Waste Sorting System",
+      "Intelligent Traffic Congestion Analysis Platform",
+      "AI-Based Phishing Website Detection System",
+      "Smart Classroom Engagement Analysis System",
+      "AI-Based Plant Growth Monitoring System",
+      "Disaster News Verification and Alert Platform",
+      "AI-Powered Programming Error Explanation Tool",
+      "Smart Digital Evidence Classification System"
+    ]
+  }
 ];
 
-// Automatically generate all 150 project cards
-const projects = projectGroups.flatMap((group, groupIndex) =>
-  group.titles.map((title, index) => ({
-    id: groupIndex * 25 + index + 1,
+// Automatically generate all project cards with unique IDs
+let projectId = 1;
+
+const projects = projectGroups.flatMap((group) =>
+  group.titles.map((title) => ({
+    id: projectId++,
     title,
     category: group.category,
     tech: group.tech,

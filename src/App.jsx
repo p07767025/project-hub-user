@@ -1,4 +1,3 @@
-
 import React, { useState } from "react";
 import "./App.css";
 import projects from "./projects";
@@ -8,28 +7,30 @@ function App() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
 
+  // Automatically get all categories from projects.js
   const categories = [
     "All",
-    "Java",
-    "PHP",
-    "Web Development",
-    "JavaScript",
-    "MERN Stack",
-    "SQL & Database",
+    ...new Set(projects.map((project) => project.category)),
   ];
 
+  // Search and category filtering
   const filteredProjects = projects.filter((project) => {
+    const searchText = search.toLowerCase().trim();
+
     const matchesCategory =
       category === "All" || project.category === category;
 
-    const searchText = search.toLowerCase().trim();
+    // Search project title, category, technology and description
+    const searchableText = [
+      project.title,
+      project.category,
+      project.description,
+      ...project.tech,
+    ]
+      .join(" ")
+      .toLowerCase();
 
-    const matchesSearch =
-      project.title.toLowerCase().includes(searchText) ||
-      project.category.toLowerCase().includes(searchText) ||
-      project.tech.some((tech) =>
-        tech.toLowerCase().includes(searchText)
-      );
+    const matchesSearch = searchableText.includes(searchText);
 
     return matchesCategory && matchesSearch;
   });
@@ -79,18 +80,21 @@ function App() {
           </span>
         </div>
 
+        {/* PROJECT COUNT */}
         <p className="project-count">
           Showing {filteredProjects.length} of {projects.length} Projects
         </p>
 
+        {/* SEARCH BAR */}
         <input
           className="search-box"
-          type="text"
-          placeholder="Search projects or technologies..."
+          type="search"
+          placeholder="Search projects, Python, AI, ML, Java, PHP..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
 
+        {/* CATEGORY FILTERS */}
         <div className="filter-buttons">
           {categories.map((item) => (
             <button
@@ -103,6 +107,7 @@ function App() {
           ))}
         </div>
 
+        {/* PROJECT CARDS */}
         <div className="project-grid">
           {filteredProjects.map((project) => (
             <div className="project-card" key={project.id}>
@@ -127,9 +132,11 @@ function App() {
           ))}
         </div>
 
+        {/* NO RESULTS */}
         {filteredProjects.length === 0 && (
           <p className="no-results">
-            No projects found. Try another search.
+            No projects found. Try searching Python, AI, Machine
+            Learning or another technology.
           </p>
         )}
       </section>
