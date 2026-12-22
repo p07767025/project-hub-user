@@ -185,7 +185,39 @@ const projectGroups = [
       "Digital Asset Tracking Database",
       "Disaster Relief Resource Allocation Database"
     ]
-  }
+  },
+  {
+  category: "AI & Machine Learning",
+  tech: ["Python", "Machine Learning", "AI"],
+  titles: [
+    "AI-Based Student Performance Prediction System",
+    "Machine Learning-Based Disease Prediction System",
+    "AI-Powered Resume Screening System",
+    "Student Attendance Prediction Using Machine Learning",
+    "Fake News Detection Using Natural Language Processing",
+    "AI-Based Chatbot for College Enquiries",
+    "Email Spam Detection Using Machine Learning",
+    "House Price Prediction Using Python",
+    "Movie Recommendation System Using Machine Learning",
+    "Customer Churn Prediction System",
+    "AI-Based Face Recognition Attendance System",
+    "Handwritten Digit Recognition Using Python",
+    "Sentiment Analysis of Social Media Comments",
+    "Credit Card Fraud Detection System",
+    "AI-Based Crop Recommendation System",
+    "Weather Prediction Using Machine Learning",
+    "Online Review Classification System",
+    "AI-Powered Career Recommendation System",
+    "Traffic Sign Recognition Using Deep Learning",
+    "Plant Disease Detection Using Image Processing",
+    "Stock Price Prediction Using Machine Learning",
+    "Voice-Based Virtual Assistant Using Python",
+    "AI-Based Sign Language Recognition System",
+    "Student Result Prediction and Analysis System",
+    "Smart Document Classification Using NLP"
+  ]
+}
+
 ];
 
 // Automatically generate all 150 project cards
