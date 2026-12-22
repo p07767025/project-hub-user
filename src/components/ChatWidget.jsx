@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { io } from "socket.io-client";
 import "./ChatWidget.css";
 
-const API_URL = "http://localhost:5000";
+const API_URL = "https://project-hub-server-nkcs.onrender.com";
 const SESSION_KEY = "projectHubStudentSession";
 
 function ChatWidget({ projectTitle = "" }) {
@@ -69,7 +69,7 @@ function ChatWidget({ projectTitle = "" }) {
     }, remaining);
   }
 
-  // Restore student session after refresh
+  // Restore student session after page refresh
   useEffect(() => {
     const savedSession = localStorage.getItem(SESSION_KEY);
 
@@ -133,7 +133,7 @@ function ChatWidget({ projectTitle = "" }) {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.message || "Authentication failed");
+        throw new Error(data.message || "Authentication failed.");
       }
 
       if (isRegistering) {
@@ -141,6 +141,10 @@ function ChatWidget({ projectTitle = "" }) {
         setPassword("");
         setError("Account created! Please log in.");
         return;
+      }
+
+      if (!data.token || !data.student) {
+        throw new Error("Invalid login response from server.");
       }
 
       const expiresAt = Date.now() + 12 * 60 * 60 * 1000;
@@ -159,7 +163,7 @@ function ChatWidget({ projectTitle = "" }) {
 
       startExpiryTimer(expiresAt);
     } catch (err) {
-      setError(err.message || "Could not log in");
+      setError(err.message || "Could not log in. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -173,6 +177,8 @@ function ChatWidget({ projectTitle = "" }) {
 
     async function openStudentConversation() {
       try {
+        setError("");
+
         const response = await fetch(
           `${API_URL}/api/chat/conversation`,
           {
@@ -188,7 +194,7 @@ function ChatWidget({ projectTitle = "" }) {
         const data = await response.json();
 
         if (!response.ok) {
-          throw new Error(data.message || "Could not open chat");
+          throw new Error(data.message || "Could not open chat.");
         }
 
         if (!active) return;
@@ -197,16 +203,18 @@ function ChatWidget({ projectTitle = "" }) {
         setChatToken(data.chatToken);
         setMessages(data.messages || []);
       } catch (err) {
-        if (active) {
-          if (
-            err.message.toLowerCase().includes("expired") ||
-            err.message.toLowerCase().includes("login")
-          ) {
-            logout();
-            setError("Please log in again.");
-          } else {
-            setError(err.message);
-          }
+        if (!active) return;
+
+        const errorMessage = err.message || "Could not load conversation.";
+
+        if (
+          errorMessage.toLowerCase().includes("expired") ||
+          errorMessage.toLowerCase().includes("login")
+        ) {
+          logout();
+          setError("Please log in again.");
+        } else {
+          setError(errorMessage);
         }
       }
     }
@@ -218,7 +226,7 @@ function ChatWidget({ projectTitle = "" }) {
     };
   }, [student, sessionToken, projectTitle]);
 
-  // Connect to real-time chat using the conversation token
+  // Connect to real-time chat
   useEffect(() => {
     if (!conversationId || !chatToken) return;
 
@@ -227,7 +235,10 @@ function ChatWidget({ projectTitle = "" }) {
     const newSocket = io(API_URL, {
       auth: {
         token: chatToken
-      }
+      },
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 1000
     });
 
     socketRef.current = newSocket;
@@ -249,16 +260,17 @@ function ChatWidget({ projectTitle = "" }) {
     }
 
     newSocket.on("connect", () => {
-      if (active) {
-        newSocket.emit("joinConversation", conversationId);
-        markMessagesRead();
-      }
+      if (!active) return;
+
+      setError("");
+      newSocket.emit("joinConversation", conversationId);
+      markMessagesRead();
     });
 
     newSocket.on("connect_error", (err) => {
       if (!active) return;
 
-      console.error("Socket error:", err.message);
+      console.error("Socket connection error:", err.message);
 
       if (err.message.toLowerCase().includes("expired")) {
         logout();
@@ -293,13 +305,13 @@ function ChatWidget({ projectTitle = "" }) {
     });
 
     newSocket.on("messageError", (messageError) => {
-      if (active) {
-        setError(
-          typeof messageError === "string"
-            ? messageError
-            : "Message could not be sent"
-        );
-      }
+      if (!active) return;
+
+      setError(
+        typeof messageError === "string"
+          ? messageError
+          : "Message could not be sent."
+      );
     });
 
     setSocket(newSocket);
@@ -312,7 +324,9 @@ function ChatWidget({ projectTitle = "" }) {
         socketRef.current = null;
       }
 
-      setSocket(null);
+      setSocket((current) =>
+        current === newSocket ? null : current
+      );
     };
   }, [conversationId, chatToken]);
 
@@ -356,7 +370,13 @@ function ChatWidget({ projectTitle = "" }) {
               <p>Chat with our admin</p>
             </div>
 
-            <button onClick={() => setIsOpen(false)}>×</button>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              aria-label="Close chat"
+            >
+              ×
+            </button>
           </div>
 
           {!student ? (
@@ -380,7 +400,9 @@ function ChatWidget({ projectTitle = "" }) {
                 type="text"
                 placeholder="Your name"
                 value={studentName}
-                onChange={(event) => setStudentName(event.target.value)}
+                onChange={(event) =>
+                  setStudentName(event.target.value)
+                }
                 maxLength={80}
                 required
               />
@@ -389,7 +411,9 @@ function ChatWidget({ projectTitle = "" }) {
                 type="password"
                 placeholder="Password (minimum 8 characters)"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) =>
+                  setPassword(event.target.value)
+                }
                 minLength={8}
                 required
               />
@@ -418,7 +442,9 @@ function ChatWidget({ projectTitle = "" }) {
                 </button>
               </p>
 
-              {error && <p className="chat-error">{error}</p>}
+              {error && (
+                <p className="chat-error">{error}</p>
+              )}
             </form>
           ) : (
             <>
@@ -431,7 +457,9 @@ function ChatWidget({ projectTitle = "" }) {
               </div>
 
               {!conversationId ? (
-                <p className="chat-empty">Loading your conversation...</p>
+                <p className="chat-empty">
+                  Loading your conversation...
+                </p>
               ) : (
                 <>
                   <div className="chat-messages">
@@ -453,10 +481,13 @@ function ChatWidget({ projectTitle = "" }) {
                         <p>{item.text}</p>
 
                         <small>
-                          {new Date(item.createdAt).toLocaleTimeString([], {
-                            hour: "2-digit",
-                            minute: "2-digit"
-                          })}
+                          {new Date(item.createdAt).toLocaleTimeString(
+                            [],
+                            {
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            }
+                          )}
                         </small>
                       </div>
                     ))}
@@ -470,7 +501,9 @@ function ChatWidget({ projectTitle = "" }) {
                       type="text"
                       placeholder="Type your message..."
                       value={message}
-                      onChange={(event) => setMessage(event.target.value)}
+                      onChange={(event) =>
+                        setMessage(event.target.value)
+                      }
                       maxLength={2000}
                     />
 
@@ -484,7 +517,9 @@ function ChatWidget({ projectTitle = "" }) {
                 </>
               )}
 
-              {error && <p className="chat-error">{error}</p>}
+              {error && (
+                <p className="chat-error">{error}</p>
+              )}
             </>
           )}
         </div>
